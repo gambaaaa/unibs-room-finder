@@ -41,9 +41,9 @@ Nella sezione **Ricerca Professore** si digita nome, cognome o matricola (dai 2 
 | Percorso | Contenuto |
 | --- | --- |
 | `/` | Home: scelta della facoltà o ricerca professore |
-| `/facolta/:facultyId` | Edifici della facoltà |
-| `/edificio/:buildingId` | Aule dell'edificio con stato libera/occupata |
-| `/aula/:roomId` | Orario giornaliero dell'aula |
+| `/facolta/id` | Edifici della facoltà |
+| `/edificio/id` | Aule dell'edificio con stato libera/occupata |
+| `/aula/id` | Orario giornaliero dell'aula |
 | `/professori` | Ricerca docente e relativo orario |
 
 ## Fonte dei dati
