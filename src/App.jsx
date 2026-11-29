@@ -860,7 +860,7 @@ function App() {
       </Routes>
 
       <footer className="app-footer">
-        <span className="app-footer-right">
+        <span className="app-footer-left">
           <a href="mailto:g.festa007@studenti.unibs.it">GAMBA</a> XI | 26
         </span>
       </footer>
