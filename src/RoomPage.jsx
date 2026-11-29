@@ -283,6 +283,13 @@ function RoomPage() {
         )}
     </div>
     )}
+
+    {impegni?.length > 0 && (
+      <p className="schedule-disclaimer">
+        Eventuali variazioni potrebbero non essere riportate.
+      </p>
+    )}
+
       </section>
     </main>
   );
