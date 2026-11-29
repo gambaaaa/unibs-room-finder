@@ -860,7 +860,6 @@ function App() {
       </Routes>
 
       <footer className="app-footer">
-        <span className="app-footer-left">WIPEOUT THEME</span>
         <span className="app-footer-right">
           <a href="mailto:g.festa007@studenti.unibs.it">GAMBA</a> XI | 26
         </span>
