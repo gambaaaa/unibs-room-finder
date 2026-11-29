@@ -54,6 +54,10 @@ function getNomeInsegnamento(impegno) {
   return nome.charAt(0).toLocaleUpperCase("it-IT") + nome.slice(1);
 }
 
+function getTipoAttivita(impegno) {
+  return impegno.evento?.tipoAttivita?.descrizione || "";
+}
+
 function formatNomePersona(nome) {
   return (nome || "")
     .trim()
@@ -253,7 +257,8 @@ function RoomPage() {
                 </span>
 
                 <span className="lesson-course">
-                    {getNomeInsegnamento(impegno)}
+                  {getTipoAttivita(impegno) && `${getTipoAttivita(impegno)} - `}
+                  {getNomeInsegnamento(impegno)}
                 </span>
                 </div>
 
@@ -269,7 +274,7 @@ function RoomPage() {
 
                 {impegno.indisponibilita && (
                 <span className="unavailable">
-                    Aula non disponibile
+                    
                 </span>
                 )}
             </article>
