@@ -1,8 +1,8 @@
-
 import { useEffect, useState } from "react";
 import { useParams, Navigate } from "react-router-dom";
 import edifici from "./data/edifici";
 import { useIndietro } from "./useIndietro";
+import CampoLezione from "./CampoLezione";
 
 const API_URL =
   "https://unibs-public.prod.up.cineca.it/api/Impegni/getImpegniPublic";
@@ -236,53 +236,24 @@ function RoomPage() {
         {errore}
 
         {impegni !== null && (
-    <div className="schedule">
+          <div className="lesson-list">
+            {[...impegni]
+              .sort((a, b) => new Date(a.dataInizio) - new Date(b.dataInizio))
+              .map((impegno) => {
+                const tipo = getTipoAttivita(impegno);
+                const corso = `${tipo ? `${tipo} - ` : ""}${getNomeInsegnamento(impegno)}`;
 
-        {impegni.length === 0 ? (
-        <p className="no-events">
-            
-        </p>
-        ) : (
-        <div className="lesson-list">
-        {impegni
-            .sort(
-            (a, b) =>
-                new Date(a.dataInizio) - new Date(b.dataInizio)
-            )
-            .map((impegno) => (
-            <article className="lesson" key={impegno.id}>
-                <div className="lesson-row">
-                <span className="lesson-time">
-                    {formatOra(impegno.dataInizio)}
-                </span>
-
-                <span className="lesson-course">
-                  {getTipoAttivita(impegno) && `${getTipoAttivita(impegno)} - `}
-                  {getNomeInsegnamento(impegno)}
-                </span>
-                </div>
-
-                <div className="lesson-row">
-                <span className="lesson-time">
-                    {formatOra(impegno.dataFine)}
-                </span>
-
-                <span className="lesson-professor">
-                    {getDocenti(impegno)}
-                </span>
-                </div>
-
-                {impegno.indisponibilita && (
-                <span className="unavailable">
-                    
-                </span>
-                )}
-            </article>
-            ))}
-        </div>
+                return (
+                  <article className="lesson" key={impegno.id}>
+                    <CampoLezione etichetta="INIZIO" valore={formatOra(impegno.dataInizio)} />
+                    <CampoLezione etichetta="FINE" valore={formatOra(impegno.dataFine)} />
+                    <CampoLezione etichetta="CORSO" valore={corso} />
+                    <CampoLezione etichetta="PROF" valore={getDocenti(impegno)} />
+                  </article>
+                );
+              })}
+          </div>
         )}
-    </div>
-    )}
 
     {impegni?.length > 0 && (
       <p className="schedule-disclaimer">

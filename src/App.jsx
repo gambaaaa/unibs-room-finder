@@ -6,6 +6,7 @@ import docenti from "./data/docenti/docenti.json";
 import { useIndietro } from "./useIndietro";
 import "./App.css";
 import "./Wipeout.css";
+import CampoLezione from "./CampoLezione";
 
 const API_URL =
   "https://unibs-public.prod.up.cineca.it/api/Impegni/getImpegniPublic";
@@ -375,15 +376,9 @@ function BuildingPage() {
 
         impegni = Array.isArray(risultato) ? risultato : [];
 
-        console.log("IMPEGNI EDIFICIO:", impegni);
-        console.log("AULE EDIFICIO:", edificio.aule);
-
         aggiornaStato();
 
       } catch (error) {
-        if (error.name !== "AbortError") {
-          console.error("Errore caricamento aule:", error);
-        }
       }
     }
 
@@ -604,7 +599,6 @@ function ProfessorPage() {
         );
       } catch (error) {
         if (error.name !== "AbortError") {
-          console.error(error);
           setErrore("Impossibile recuperare gli impegni del docente.");
           setImpegni([]);
         }
@@ -724,81 +718,50 @@ function ProfessorPage() {
             {impegni !== null && !loading && !errore && (
               <div className="lesson-list">
                 {impegni.length === 0 ? (
-                  <p className="no-events">
-                    
-                  </p>
+                  <p className="no-events"></p>
                 ) : (
-                  impegni
-                    .sort(
-                      (a, b) =>
-                        new Date(a.dataInizio) - new Date(b.dataInizio)
-                    )
-                    .map((impegno) => {
-                      const insegnamenti = [
-                        ...new Set(
-                          (impegno.evento?.dettagliDidattici || [])
-                            .map((dettaglio) => dettaglio.nome?.trim())
-                            .filter(Boolean)
-                        ),
-                      ];
+                  impegni.map((impegno) => {
+                    const insegnamenti = [
+                      ...new Set(
+                        (impegno.evento?.dettagliDidattici || [])
+                          .map((dettaglio) => dettaglio.nome?.trim())
+                          .filter(Boolean)
+                      ),
+                    ];
 
-                      const aule = impegno.aule || [];
-                      const docentiImpegno = impegno.docenti || [];
+                    const nomeCorso =
+                      insegnamenti.length > 0
+                        ? insegnamenti.join(", ")
+                        : impegno.evento?.nome || "Attività senza titolo";
 
-                      return (
-                        <article className="lesson" key={impegno.id}>
-                          <div className="lesson-row">
-                            <span className="lesson-time">
-                              {formatOra(impegno.dataInizio)}
-                              {" – "}
-                              {formatOra(impegno.dataFine)}
-                            </span>
+                    const tipo = impegno.evento?.tipoAttivita?.descrizione;
+                    const corso = tipo ? `${tipo} - ${nomeCorso}` : nomeCorso;
 
-                            <span className="lesson-course">
-                              {insegnamenti.length > 0
-                                ? insegnamenti.join(", ")
-                                : impegno.evento?.nome || "Attività senza titolo"}
-                            </span>
-                          </div>
+                    const aule = (impegno.aule || [])
+                      .map((aula) => {
+                        const nomeAula = aula.descrizione || aula.codice || "";
+                        const codiceEdificio = aula.edificio?.codice;
+                        return codiceEdificio ? `${nomeAula} (${codiceEdificio})` : nomeAula;
+                      })
+                      .filter(Boolean)
+                      .join(", ");
 
-                          <div className="lesson-row">
-                            <span className="lesson-time">
-                              {impegno.evento?.tipoAttivita?.descrizione ||
-                                "Attività"}
-                            </span>
+                    const colleghi = (impegno.docenti || [])
+                      .map((p) => `${p.nome || ""} ${p.cognome || ""}`.trim())
+                      .filter(Boolean);
 
-                            <span className="lesson-professor">
-                              {aule.map((aula) => (
-                                <span key={aula.id}>
-                                  {aula.descrizione || aula.codice}
-                                  {aula.edificio && (
-                                    <>
-                                      {" — "}
-                                      {aula.edificio.codice}
-                                      {" · "}
-                                      {aula.edificio.descrizione}
-                                    </>
-                                  )}
-                                </span>
-                              ))}
-                            </span>
-                          </div>
-
-                          {docentiImpegno.length > 1 && (
-                            <div className="lesson-row">
-                              <span className="lesson-professor">
-                                {docentiImpegno
-                                  .map(
-                                    (persona) =>
-                                      `${persona.nome} ${persona.cognome}`
-                                  )
-                                  .join(", ")}
-                              </span>
-                            </div>
-                          )}
-                        </article>
-                      );
-                    })
+                    return (
+                      <article className="lesson" key={impegno.id}>
+                        <CampoLezione etichetta="INIZIO" valore={formatOra(impegno.dataInizio)} />
+                        <CampoLezione etichetta="FINE" valore={formatOra(impegno.dataFine)} />
+                        <CampoLezione etichetta="CORSO" valore={corso} />
+                        <CampoLezione etichetta="AULA" valore={aule || "Aula non disponibile"} />
+                        {colleghi.length > 1 && (
+                          <CampoLezione etichetta="PROF" valore={colleghi.join(", ")} />
+                        )}
+                      </article>
+                    );
+                  })
                 )}
               </div>
             )}
