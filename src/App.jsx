@@ -79,15 +79,9 @@ function HomePage() {
     <main className="container">
       <header className="header home-header">
         <h1>UniBS Room Finder</h1>
-        <p>
-          Ricerca e consultazione delle aule
-          dell'Università degli Studi di Brescia.
-        </p>
       </header>
 
       <section className="home-menu">
-        <h2>Seleziona una facoltà o cerca un professore</h2>
-
         <div className="faculty-list">
           {facolta.map((item) => (
             <Link
@@ -103,7 +97,7 @@ function HomePage() {
             to="/professori"
             className="faculty-list-item"
           >
-            Ricerca Professore
+            Professore
           </Link>
         </div>
       </section>
@@ -625,11 +619,7 @@ function ProfessorPage() {
           ←
         </button>
 
-        <h1>Ricerca professore</h1>
-
-        <p>
-          Cerca un docente e consulta le sue lezioni.
-        </p>
+        <h1>Professore</h1>
       </header>
 
       <section className="professor-search">
