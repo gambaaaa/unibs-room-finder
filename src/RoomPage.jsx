@@ -27,11 +27,15 @@ function offsetLocale(date) {
 }
 
 function formatOra(timestamp) {
-  return new Date(timestamp).toLocaleTimeString("it-IT", {
+  const orario = new Date(timestamp).toLocaleTimeString("it-IT", {
     timeZone: "Europe/Rome",
     hour: "2-digit",
     minute: "2-digit",
   });
+
+  const [ore, minuti] = orario.split(":");
+
+  return `${ore}h${minuti}m`;
 }
 
 function getNomeInsegnamento(impegno) {

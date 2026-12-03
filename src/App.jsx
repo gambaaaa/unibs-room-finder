@@ -99,6 +99,13 @@ function HomePage() {
           >
             Professore
           </Link>
+
+          <Link
+            to="/aule"
+            className="faculty-list-item"
+          >
+            Aula
+          </Link>
         </div>
       </section>
     </main>
@@ -761,6 +768,106 @@ function ProfessorPage() {
   );
 }
 
+// PAGINA RICERCA AULA
+function RoomSearchPage() {
+  const indietro = useIndietro("/");
+  const navigate = useNavigate();
+  const [ricerca, setRicerca] = useState("");
+
+  const auleFiltrate = useMemo(() => {
+    const termine = ricerca.trim().toLowerCase();
+
+    if (termine.length < 2) {
+      return [];
+    }
+
+    return edifici
+      .flatMap((edificio) =>
+        (edificio.aule || []).map((aula) => ({
+          ...aula,
+          edificioCodice: edificio.codice,
+          edificioDescrizione: edificio.descrizione,
+        }))
+      )
+      .filter((aula) => {
+        const campiRicerca = [
+          aula.descrizione,
+          aula.codice,
+          aula.edificioCodice,
+          aula.edificioDescrizione,
+        ];
+
+        return campiRicerca.some((campo) =>
+          String(campo || "").toLowerCase().includes(termine)
+        );
+      })
+      .sort((a, b) =>
+        String(a.codice || a.descrizione).localeCompare(
+          String(b.codice || b.descrizione),
+          "it",
+          { numeric: true, sensitivity: "base" }
+        )
+      )
+      .slice(0, 10);
+  }, [ricerca]);
+
+  return (
+    <main className="container professor-page room-search-page">
+      <header className="header">
+        <button
+          type="button"
+          className="back-link"
+          onClick={indietro}
+        >
+          ←
+        </button>
+        <h1>Aula</h1>
+      </header>
+
+      <section className="professor-search room-search">
+        <input
+          type="text"
+          value={ricerca}
+          autoComplete="off"
+          onChange={(event) => setRicerca(event.target.value)}
+        />
+
+        {auleFiltrate.length > 0 && (
+          <div className="professor-results">
+            {auleFiltrate.map((aula) => (
+              <button
+                type="button"
+                className="professor-result"
+                key={aula.id}
+                onClick={() => navigate(`/aula/${aula.id}`)}
+              >
+                <span>
+                  {aula.descrizione || aula.codice}
+                  <small className="room-search-building">
+                    {aula.edificioCodice}
+                    {aula.edificioDescrizione
+                      ? ` — ${aula.edificioDescrizione}`
+                      : ""}
+                  </small>
+                </span>
+                <span className="professor-matricola">
+                  {aula.codice}
+                </span>
+              </button>
+            ))}
+          </div>
+        )}
+
+        {ricerca.trim().length >= 2 && auleFiltrate.length === 0 && (
+          <p className="professor-message">
+            Nessuna aula trovata.
+          </p>
+        )}
+      </section>
+    </main>
+  );
+}
+
 // APPLICAZIONE E GESTIONE TEMA
 function App() {
   const [ora, setOra] = useState(() => new Date());
@@ -808,6 +915,7 @@ function App() {
         <Route path="/edificio/:buildingId" element={<BuildingPage />} />
         <Route path="/aula/:roomId" element={<RoomPage />} />
         <Route path="/professori" element={<ProfessorPage />} />
+        <Route path="/aule" element={<RoomSearchPage />} />
         <Route path="/404" element={<NotFoundPage />} />
         <Route path="*" element={<NotFoundPage />} />
       </Routes>
