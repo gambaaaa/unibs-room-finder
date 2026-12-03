@@ -35,7 +35,7 @@ function formatOra(timestamp) {
 
   const [ore, minuti] = orario.split(":");
 
-  return `${ore}h${minuti}m`;
+  return `${ore}h ${minuti}m`;
 }
 
 function getNomeInsegnamento(impegno) {
